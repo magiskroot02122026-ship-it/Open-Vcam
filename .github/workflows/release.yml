@@ -42,10 +42,10 @@ jobs:
           trap 'rm -f "$OPENVCAM_RELEASE_KEYSTORE"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$OPENVCAM_RELEASE_KEYSTORE"
           unset KEYSTORE_BASE64
-          ./gradlew assembleRelease --no-daemon --max-workers=2
+          ./gradlew assembleDebug --no-daemon --max-workers=2
           mkdir dist
           apk="Open-Vcam-${GITHUB_REF_NAME}.apk"
-          cp app/build/outputs/apk/release/app-release.apk "dist/$apk"
+          cp app/build/outputs/apk/Debug/app-release.apk "dist/$apk"
           "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "dist/$apk"
           (cd dist && sha256sum "$apk" > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
