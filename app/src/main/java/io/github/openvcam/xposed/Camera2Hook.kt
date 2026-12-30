@@ -71,6 +71,7 @@ object Camera2Hook {
             )
         }
     }
+
     private fun hookImageReader(module: XposedModule) {
         runCatching {
             val getSurfaceMethod = ImageReader::class.java.getDeclaredMethod("getSurface")
@@ -115,7 +116,6 @@ object Camera2Hook {
             }
         }
     }
-
     private fun hookCaptureResult3A(module: XposedModule) {
         runCatching {
             val getMethod = CaptureResult::class.java.getDeclaredMethod("get", CaptureResult.Key::class.java)
@@ -132,6 +132,7 @@ object Camera2Hook {
             }
         }
     }
+
     private fun hookCameraDeviceImpl(module: XposedModule) {
         val deviceImplClass = runCatching {
             Class.forName("android.hardware.camera2.impl.CameraDeviceImpl")
@@ -208,16 +209,15 @@ object Camera2Hook {
                     for (surface in targetSurfaces) {
                         val meta = surfaceMetaMap[System.identityHashCode(surface)]
                         if (RemoteConfigBridge.isUsbLive()) {
-                            val id = StreamClient.attach(surface, meta?.width ?: 0, meta?.height ?: 0, meta?.format ?: ImageFormat.PRIVATE)
+                            val id = StreamClient.attach(surface, meta?.width ?: 1280, meta?.height ?: 720, meta?.format ?: ImageFormat.PRIVATE)
                                 ?: run { session.release(); return@intercept chain.proceed() }
                             session.hostStreams.add(id)
                             continue
                         }
-                        val feeder = LocalSurfaceFeeder(surface, meta?.width ?: 0, meta?.height ?: 0, meta?.format ?: ImageFormat.PRIVATE)
+                        val feeder = LocalSurfaceFeeder(surface, meta?.width ?: 1280, meta?.height ?: 720, meta?.format ?: ImageFormat.PRIVATE)
                         feeder.start()
                         session.feeders.add(feeder)
                     }
-
                     deviceSessions[deviceKey] = session
 
                     if (sessionConfigIdx >= 0 && Build.VERSION.SDK_INT >= 28) {
