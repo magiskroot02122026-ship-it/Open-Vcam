@@ -106,7 +106,7 @@ class LocalSurfaceFeeder(
     }
 
     private fun runJpegLoop() {
-        val writer = runCatching { ImageWriter.newInstance(surface, 2) }.getOrNull() ?: return
+        val writer = runCatching { ImageWriter.newInstance(surface, 1) }.getOrNull() ?: return
         try {
             while (running.get() && surface.isValid) {
                 val state = RemoteConfigBridge.currentState
@@ -123,7 +123,9 @@ class LocalSurfaceFeeder(
                             bmp.recycle()
                             val buf = image.planes[0].buffer
                             buf.rewind()
-                            buf.put(jpeg, 0, jpeg.size.coerceAtMost(buf.remaining()))
+                            val len = jpeg.size.coerceAtMost(buf.remaining())
+                            buf.put(jpeg, 0, len)
+                            buf.limit(len)
                             image.timestamp = System.nanoTime()
                             writer.queueInputImage(image)
                         } catch (t: Throwable) {
@@ -176,6 +178,7 @@ class LocalSurfaceFeeder(
                         lastH = h
                         lastHash = key
                     }
+
                     if (!renderer.render(cacheBitmap!!, key)) break
                     val now = SystemClock.elapsedRealtime()
                     if (src != null && now - lastHbMs >= HEARTBEAT_INTERVAL_MS) {
@@ -225,3 +228,4 @@ class LocalSurfaceFeeder(
         private const val HEARTBEAT_INTERVAL_MS = 2000L
     }
 }
+
